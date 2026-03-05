@@ -1,0 +1,1097 @@
+% ══════════════════════════════════════════════════════════════
+%  INFORME: Simulador NRU — Administración de Memoria
+%  Compilar: pdflatex informe_nru.tex  (2 veces para el índice)
+%  O usar:   make   /   ./compile.sh
+% ══════════════════════════════════════════════════════════════
+\documentclass[12pt, a4paper]{article}
+
+% ── Codificación y lenguaje ──────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla]{babel}
+
+% ── Diseño de página ─────────────────────────────────────────
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm,
+            headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{parskip}
+
+% ── Gráficos y figuras ───────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ── Tablas ───────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{colortbl}
+
+% ── Colores ──────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{0f3460}
+\definecolor{accentlight}{HTML}{e8f0fe}
+\definecolor{nru0}{HTML}{27ae60}
+\definecolor{nru1}{HTML}{e67e22}
+\definecolor{nru2}{HTML}{2980b9}
+\definecolor{nru3}{HTML}{c0392b}
+\definecolor{codebg}{HTML}{f8f8f8}
+\definecolor{codekey}{HTML}{0000cc}
+\definecolor{codecomm}{HTML}{228B22}
+\definecolor{codestr}{HTML}{cc0000}
+\definecolor{gray10}{gray}{0.10}
+\definecolor{gray50}{gray}{0.50}
+\definecolor{gray85}{gray}{0.85}
+\definecolor{gray93}{gray}{0.93}
+\definecolor{placeholder}{HTML}{d0e4f7}
+\definecolor{placeholderframe}{HTML}{2980b9}
+
+% ── Código fuente ────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekey}\bfseries,
+  commentstyle=\color{codecomm}\itshape,
+  stringstyle=\color{codestr},
+  numbers=left,
+  numberstyle=\tiny\color{gray50},
+  numbersep=8pt,
+  frame=single,
+  framerule=0.5pt,
+  rulecolor=\color{gray85},
+  breaklines=true,
+  breakatwhitespace=true,
+  captionpos=b,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=1.5em,
+}
+
+% ── Cajas de información ─────────────────────────────────────
+\usepackage{mdframed}
+\mdfdefinestyle{notastyle}{
+  linecolor=accent,
+  linewidth=1pt,
+  backgroundcolor=accentlight,
+  frametitlebackgroundcolor=accent,
+  frametitlefont=\bfseries\color{white},
+  frametitlerule=false,
+  innertopmargin=8pt,
+  innerbottommargin=8pt,
+}
+\mdfdefinestyle{advertencia}{
+  linecolor=nru1,
+  linewidth=1pt,
+  backgroundcolor=nru1!8,
+  innertopmargin=8pt,
+  innerbottommargin=8pt,
+}
+
+% ── Hipervínculos ────────────────────────────────────────────
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=nru2,
+  citecolor=accent,
+  pdftitle={Simulador NRU — Administración de Memoria},
+  pdfauthor={Informe académico},
+}
+
+% ── Listas ───────────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ── Matemáticas ──────────────────────────────────────────────
+\usepackage{amsmath}
+
+% ═══════════════════════════════════════════════════════════════
+%  COMANDO PRINCIPAL: \captura{archivo}{qué_capturar}{pie}
+%
+%  Genera un recuadro azul indicando DÓNDE insertar la captura.
+%  Cuando tengas la imagen:
+%    1. Guárdala en:  imagenes/<archivo>.png
+%    2. Reemplaza el bloque entero por:
+%       \begin{figure}[H]
+%         \centering
+%         \includegraphics[width=0.92\textwidth]{imagenes/<archivo>}
+%         \caption{<pie>}
+%         \label{fig:<archivo>}
+%       \end{figure}
+% ═══════════════════════════════════════════════════════════════
+\newcommand{\captura}[3]{%
+  \begin{figure}[H]
+    \centering
+    \begin{mdframed}[
+        linecolor=placeholderframe,
+        linewidth=1.5pt,
+        backgroundcolor=placeholder!30,
+        innertopmargin=14pt,
+        innerbottommargin=14pt,
+    ]
+      \centering
+      {\large\bfseries\color{placeholderframe}
+        $\longleftarrow$~~INSERTAR CAPTURA~~$\longrightarrow$}\\[8pt]
+      {\normalsize\bfseries Guardar imagen en:}~%
+        {\ttfamily\color{accent} imagenes/#1.png}\\[6pt]
+      {\small\color{gray10}\textit{\textbf{¿Qué capturar?}~#2}}
+    \end{mdframed}
+    \caption{#3}
+    \label{fig:#1}
+  \end{figure}%
+}
+
+% ─── Encabezado / pie de página ──────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Simulador NRU — Administración de Memoria}}
+\fancyhead[R]{\small\textit{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ─── Formato de secciones ────────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries\color{accent}}
+  {\thesection.}{0.6em}{}[\color{accent}\titlerule]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{accent!80}}
+  {\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}
+  {\small\bfseries\color{accent!60}}
+  {\thesubsubsection.}{0.5em}{}
+
+% ─────────────────────────────────────────────────────────────
+\begin{document}
+\setstretch{1.15}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+\thispagestyle{empty}
+\begin{center}
+
+  {\bfseries\LARGE UNIVERSIDAD NACIONAL DE SAN}\\[0.3cm]
+  {\bfseries\LARGE ANTONIO ABAD DEL CUSCO}\\[0.8cm]
+
+  {\bfseries\large FACULTAD DE INGENIERÍA ELÉCTRICA,}\\
+  {\bfseries\large ELECTRÓNICA, INFORMÁTICA Y MECÁNICA}\\[0.5cm]
+  {\bfseries\normalsize ESCUELA PROFESIONAL DE INGENIERÍA}\\
+  {\bfseries\normalsize INFORMÁTICA Y DE SISTEMAS}\\[1.2cm]
+
+  % Logo institucional — colocar escudo.png en la misma carpeta que informe.tex
+  \IfFileExists{escudo.png}{%
+    \includegraphics[width=0.32\textwidth]{escudo.png}\\[1.0cm]
+  }{%
+    \vspace{1.5cm}
+    \fbox{\begin{minipage}{4cm}\vspace{1.5cm}\centering
+      \small\textit{[escudo.png]}\vspace{1.5cm}
+    \end{minipage}}\\[1.0cm]
+  }
+
+  \rule{\textwidth}{0.6pt}\\[0.3cm]
+  {\bfseries\Large Aplicación con Algoritmo de reemplazo}\\[0.1cm]
+  {\large --- Simulador algoritmo NRU ---}\\[0.2cm]
+  \rule{\textwidth}{0.6pt}\\[1.5cm]
+
+  \begin{tabular}{ll}
+    \textbf{ASIGNATURA} & : SISTEMAS OPERATIVOS \\[5pt]
+    \textbf{DOCENTE}    & : PILLCO QUISPE JOSE MAURO \\[5pt]
+    \textbf{ALUMNO}     & : SOTA ESCALANTE BARUC \\[5pt]
+    \textbf{CÓDIGO}     & : 230973 \\
+  \end{tabular}
+
+  \vfill
+  {\bfseries PERÚ}\\[0.2cm]
+  \rule{0.25\textwidth}{0.4pt}\quad\the\year\quad\rule{0.25\textwidth}{0.4pt}
+
+\end{center}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  ÍNDICE
+% ═══════════════════════════════════════════════════════════════
+\tableofcontents
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  RESUMEN
+% ═══════════════════════════════════════════════════════════════
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+Este informe documenta el diseño, implementación y demostración de una aplicación
+educativa que simula el algoritmo de reemplazo de páginas \textbf{NRU
+(\textit{Not Recently Used})} en el contexto de la administración de memoria de
+un sistema operativo.
+
+La aplicación fue desarrollada en \textbf{Python 3} con interfaz gráfica Tkinter
+y ejecutada sobre \textbf{Ubuntu 22.04 en VirtualBox con 4~GB de RAM}. A diferencia
+de una simulación abstracta, cada página virtual corresponde a una asignación
+real de \textbf{256~MB de RAM física}, forzada mediante escrituras en cada página
+del sistema operativo (\textit{forced page-in}). La barra de uso de RAM obtiene
+sus datos directamente de \texttt{/proc/meminfo}, mostrando porcentaje y tamaño
+reales con actualización cada 900~ms.
+
+La herramienta visualiza en tiempo real: la \textbf{tabla de paginación} con todos
+sus bits de control (\textit{Presencia, Acceso, Sucio, Referencia y Caché}), la
+\textbf{MMU} con proceso de traducción y TLB, las clases NRU con código de color,
+fallos y hits de página, escrituras al disco por páginas sucias, y el efecto de
+la \textbf{interrupción de reloj} sobre los bits R.
+
+\bigskip
+\noindent\textbf{Palabras clave:} NRU, reemplazo de páginas, administración de
+memoria, tabla de paginación, MMU, TLB, Python, VirtualBox, \texttt{/proc/meminfo}.
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  1. INTRODUCCIÓN
+% ═══════════════════════════════════════════════════════════════
+\section{Introducción}
+
+La administración de memoria es uno de los componentes fundamentales de cualquier
+sistema operativo moderno. Cuando un proceso necesita acceder a una página de
+memoria que no se encuentra en la RAM física --- un evento conocido como
+\textit{fallo de página} --- el sistema operativo debe decidir
+\textbf{qué página desalojar} para hacer espacio a la nueva.
+
+Los algoritmos de reemplazo de páginas tienen un impacto directo en el rendimiento
+del sistema: una mala elección puede provocar \textit{thrashing}, donde el sistema
+pasa más tiempo moviendo páginas entre disco y RAM que ejecutando código útil.
+
+\subsection{Objetivo General}
+
+Implementar y visualizar interactivamente el funcionamiento del algoritmo NRU
+mediante una aplicación que refleje con fidelidad los mecanismos internos de la
+administración de memoria, incluyendo asignación real de RAM, tabla de paginación,
+MMU, TLB y el efecto del reloj del sistema.
+
+\subsection{Objetivos Específicos}
+
+\begin{itemize}[leftmargin=1.8em, itemsep=0.3em]
+  \item Demonstrar visualmente el llenado progresivo de la RAM física de la VM.
+  \item Mostrar en tiempo real la tabla de paginación con los bits P, A, M, R y C.
+  \item Visualizar el proceso de traducción de direcciones en la MMU con TLB.
+  \item Explicar las cuatro clases NRU y su impacto en la selección de víctima.
+  \item Demostrar el efecto de la interrupción de reloj sobre los bits de referencia.
+  \item Ilustrar el concepto de página sucia (M=1) y escritura obligatoria al disco.
+\end{itemize}
+
+\subsection{Entorno de Ejecución}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Componente}      & \textbf{Valor / Descripción} \\
+    \midrule
+    Sistema operativo        & Ubuntu 22.04 LTS \\
+    Plataforma               & VirtualBox (host Windows / Linux) \\
+    RAM asignada a la VM     & 4~GB \\
+    Lenguaje                 & Python 3.10+ \\
+    Interfaz gráfica         & Tkinter (incluido en Python) \\
+    Fuente de estadísticas   & \texttt{/proc/meminfo} (Linux) \\
+    Tamaño por página        & 256~MB de RAM real \\
+    Marcos físicos           & 8 (máximo 2~GB asignables) \\
+    Páginas virtuales        & 12 (más que marcos → fuerza reemplazos) \\
+    TLB                      & 4 entradas \\
+    Período de reloj         & 5\,000~ms (reset de bits R) \\
+    Límite de seguridad      & 84\,\% de la RAM total \\
+    \bottomrule
+  \end{tabular}
+  \caption{Entorno de ejecución de la aplicación}
+\end{table}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  2. MARCO TEÓRICO
+% ═══════════════════════════════════════════════════════════════
+\section{Marco Teórico}
+
+\subsection{Administración de Memoria Virtual}
+
+La \textbf{memoria virtual} es una técnica que permite a los procesos utilizar
+más espacio de direcciones del que físicamente existe en la RAM. El sistema
+operativo divide la memoria en bloques de tamaño fijo:
+
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Páginas}: bloques del espacio de direcciones \textit{virtual}.
+  \item \textbf{Marcos}: bloques de la RAM \textit{física}.
+\end{itemize}
+
+Un proceso puede tener muchas páginas, pero solo las páginas activas se mantienen
+en marcos de RAM; el resto reside en disco (partición \textit{swap} o archivo de
+paginación). Cuando un proceso accede a una página que no está en RAM, se produce
+un \textbf{fallo de página} (\textit{page fault}) y el SO debe cargarla.
+
+\subsection{Tabla de Paginación}
+
+La tabla de paginación es la estructura de datos que mantiene la correspondencia
+entre páginas virtuales y marcos físicos. Cada entrada incluye varios bits de
+control:
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{>{\bfseries\centering}m{1cm}
+                  >{\centering}m{2.2cm}
+                  p{9.5cm}}
+    \toprule
+    \textbf{Bit} & \textbf{Nombre} & \textbf{Descripción} \\
+    \midrule
+    \rowcolor{gray93}
+    P & Presencia
+      & \textbf{1} = la página está en RAM;\quad\textbf{0} = está en disco.
+        Si se accede con P\,=\,0 ocurre un \textit{fallo de página}. \\
+    A & Acceso
+      & El software lo activa cuando la página fue accedida. Ayuda al
+        SO a rastrear el uso reciente. \\
+    \rowcolor{gray93}
+    M & Sucio (\textit{Dirty})
+      & \textbf{1} = la página fue \textbf{modificada} desde que se
+        cargó. Antes de desalojarla, \textbf{debe escribirse al disco}
+        para no perder los cambios realizados. \\
+    R & Referencia
+      & El \textbf{hardware} lo activa automáticamente cada vez que se
+        accede a la página. El SO lo resetea periódicamente mediante una
+        interrupción de reloj. Es la base del algoritmo NRU. \\
+    \rowcolor{gray93}
+    C & Caché
+      & Indica si la página puede almacenarse en la caché del procesador.
+        Páginas de E/S mapeadas en memoria suelen tener C\,=\,0. \\
+    \bottomrule
+  \end{tabular}
+  \caption{Bits de control de la tabla de paginación}
+  \label{tab:bits}
+\end{table}
+
+\subsection{Unidad de Manejo de Memoria (MMU)}
+
+La \textbf{MMU} (\textit{Memory Management Unit}) es la unidad de hardware
+responsable de traducir las \textbf{direcciones virtuales} generadas por la
+CPU en \textbf{direcciones físicas} de la RAM real. El proceso es el siguiente:
+
+\begin{enumerate}[leftmargin=2em, itemsep=0.3em]
+  \item La CPU genera una dirección virtual con su número de página y desplazamiento.
+  \item La MMU consulta la \textbf{TLB} (\textit{Translation Lookaside Buffer}),
+        una caché de traducciones recientes de muy alta velocidad.
+  \item \textbf{TLB HIT}: la traducción está en la TLB $\rightarrow$ dirección
+        física disponible de inmediato (sin acceso a RAM).
+  \item \textbf{TLB MISS}: no está en TLB $\rightarrow$ se consulta la tabla de
+        paginación en RAM (acceso adicional).
+  \item Si el bit P\,=\,0 $\rightarrow$ \textbf{fallo de página} $\rightarrow$
+        interviene el SO.
+  \item La dirección física se calcula como:
+        $\text{Dir. física} = N^\circ_\text{marco} \times \text{PAGE\_SIZE} +
+        \text{desplazamiento}$.
+\end{enumerate}
+
+\subsection{Algoritmo NRU (\textit{Not Recently Used})}
+
+El algoritmo NRU clasifica todas las páginas en RAM en \textbf{cuatro clases}
+según los bits R y M, y reemplaza la de clase más baja:
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.6}
+  \begin{tabular}{ccc >{\centering}m{2.5cm} p{6cm}}
+    \toprule
+    \textbf{Clase} & \textbf{R} & \textbf{M}
+    & \textbf{Indicador} & \textbf{Significado y prioridad} \\
+    \midrule
+    \rowcolor{nru0!18}
+    0 & 0 & 0 & \textcolor{nru0}{\rule{1cm}{6pt}~Verde}
+      & No referenciada, no modificada.
+        \textbf{Primer candidato a reemplazar.} \\
+    \rowcolor{nru1!18}
+    1 & 0 & 1 & \textcolor{nru1}{\rule{1cm}{6pt}~Naranja}
+      & No referenciada, modificada.
+        Requiere \textbf{escritura a disco} antes de reemplazar. \\
+    \rowcolor{nru2!18}
+    2 & 1 & 0 & \textcolor{nru2}{\rule{1cm}{6pt}~Azul}
+      & Referenciada recientemente, limpia.
+        Se reemplaza solo si no hay clases 0 ni 1. \\
+    \rowcolor{nru3!18}
+    3 & 1 & 1 & \textcolor{nru3}{\rule{1cm}{6pt}~Rojo}
+      & Referenciada y modificada.
+        \textbf{Último candidato}; solo si las demás clases están vacías. \\
+    \bottomrule
+  \end{tabular}
+  \caption{Clasificación de páginas en el algoritmo NRU}
+  \label{tab:clases_nru}
+\end{table}
+
+La clase se calcula con la fórmula:
+\[
+  \text{Clase NRU} = R \times 2 + M \quad \in \{0, 1, 2, 3\}
+\]
+
+\subsubsection*{Funcionamiento del algoritmo ante un fallo de página}
+
+\begin{enumerate}[leftmargin=2em, itemsep=0.2em]
+  \item Si hay un marco libre $\rightarrow$ cargar la página directamente.
+  \item Si no hay marco libre $\rightarrow$ buscar víctima en clase 0.
+  \item Si clase 0 vacía $\rightarrow$ buscar en clase 1; luego 2; luego 3.
+  \item Dentro de la clase elegida, seleccionar una página al azar.
+  \item Si la víctima tiene M\,=\,1 $\rightarrow$ escribir al disco antes de
+        desalojar.
+  \item Cargar la nueva página en el marco liberado.
+\end{enumerate}
+
+\subsubsection*{Interrupción de reloj y reset de bits R}
+
+Periódicamente (cada $T$ ms), el SO genera una interrupción de reloj que
+\textbf{resetea a 0 todos los bits R} de las páginas en RAM. Esto es esencial:
+sin el reset, todas las páginas terminarían con R\,=\,1 y el NRU no podría
+distinguir páginas ``calientes'' de ``frías''.
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  3. DESCRIPCIÓN DE LA APLICACIÓN
+% ═══════════════════════════════════════════════════════════════
+\section{Descripción de la Aplicación}
+
+\subsection{Arquitectura del Software}
+
+La aplicación está contenida en el archivo \texttt{nru\_simulator\_real.py}.
+Sus clases principales son:
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lp{10cm}}
+    \toprule
+    \textbf{Clase / Función}   & \textbf{Responsabilidad} \\
+    \midrule
+    \texttt{PageEntry}         & Entrada de la tabla de paginación con todos sus
+                                 bits (P, A, M, R, C) y métodos para calcular clase
+                                 NRU, dirección virtual y física. \\
+    \texttt{FrameSlot}         & Representa un marco de la RAM física. \\
+    \texttt{TLBEntry}          & Entrada de la TLB con bit de validez. \\
+    \texttt{NRUEngine}         & Motor de simulación: gestiona la lógica NRU,
+                                 fallos/hits, selección de víctima, asignación real
+                                 de RAM y estadísticas. \\
+    \texttt{App}               & Interfaz gráfica Tkinter con actualización en
+                                 tiempo real. \\
+    \texttt{alloc\_real()}     & Reserva RAM física real con \textit{forced page-in}. \\
+    \texttt{free\_real()}      & Libera RAM real y la devuelve al kernel Linux. \\
+    \texttt{get\_ram\_info()}  & Lee \texttt{/proc/meminfo} y devuelve estadísticas
+                                 reales del sistema. \\
+    \bottomrule
+  \end{tabular}
+  \caption{Componentes principales de la aplicación}
+\end{table}
+
+\subsection{Asignación Real de Memoria RAM}
+
+La característica central de esta aplicación es que cada fallo de página
+\textbf{asigna RAM física real} del sistema. La función \texttt{alloc\_real()}
+hace lo siguiente:
+
+\begin{lstlisting}[caption={Reserva de RAM real con forced page-in (alloc\_real)}]
+def alloc_real(size_mb: int) -> Optional[bytearray]:
+    size = size_mb * 1024 * 1024
+    data = bytearray(size)           # Reserva el espacio virtual
+
+    # Linux usa lazy allocation: la RAM no se asigna
+    # fisicamente hasta que se accede a cada pagina del SO.
+    # Escribir en cada pagina (cada 4096 bytes) fuerza
+    # el page-in fisico y hace visible el uso en /proc/meminfo
+    for offset in range(0, size, 4096):
+        data[offset] = 0xAB
+
+    return data                      # 256 MB en RAM fisica
+\end{lstlisting}
+
+Al desalojar una página, la memoria se libera y se devuelve al kernel:
+
+\begin{lstlisting}[caption={Liberación de RAM real y devolución al kernel}]
+def free_real(data: bytearray):
+    del data
+    gc.collect()
+    # malloc_trim(0) pide al kernel Linux que recupere
+    # las paginas fisicas liberadas (sin esto permanecen
+    # en el heap de Python y no bajan en /proc/meminfo)
+    ctypes.CDLL("libc.so.6").malloc_trim(0)
+\end{lstlisting}
+
+\subsection{Monitoreo de RAM con \texttt{/proc/meminfo}}
+
+La barra de RAM real lee el archivo \texttt{/proc/meminfo} cada 900~ms en un
+hilo de fondo, sin bloquear la interfaz:
+
+\begin{lstlisting}[caption={Lectura de estadísticas reales de /proc/meminfo}]
+with open("/proc/meminfo") as f:
+    for line in f:
+        key, value = line.split()[:2]
+        raw[key.rstrip(":")] = int(value)   # valores en KB
+
+total_mb = raw["MemTotal"]     // 1024
+avail_mb = raw["MemAvailable"] // 1024
+used_mb  = total_mb - avail_mb
+pct      = used_mb / total_mb * 100
+\end{lstlisting}
+
+\subsection{Parámetros de Configuración}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{llrl}
+    \toprule
+    \textbf{Constante}       & \textbf{Descripción}             & \textbf{Valor} & \textbf{Efecto con 4~GB RAM} \\
+    \midrule
+    \texttt{PAGE\_SIZE\_MB}  & MB reales por página             & 256   & 8 marcos = 2~GB asignables \\
+    \texttt{NUM\_FRAMES}     & Marcos físicos simulados         & 8     & Máx. páginas simultáneas en RAM \\
+    \texttt{NUM\_PAGES}      & Páginas virtuales                & 12    & Más que marcos → fuerza reemplazos \\
+    \texttt{TLB\_SIZE}       & Entradas en la TLB               & 4     & Caché de 4 traducciones \\
+    \texttt{CLOCK\_PERIOD}   & Período de reloj (ms)            & 5\,000 & Reset de bits R cada 5~s \\
+    \texttt{MAX\_ALLOC\_PCT} & Límite de seguridad (\%)         & 84    & No superar 84\,\% de la RAM \\
+    \texttt{POLL\_MS}        & Frecuencia de lectura RAM (ms)   & 900   & Actualización cada 0.9~s \\
+    \bottomrule
+  \end{tabular}
+  \caption{Parámetros de configuración del simulador}
+\end{table}
+
+\textbf{Efecto en la RAM de la VM (4~GB):}
+
+\begin{itemize}[leftmargin=1.8em]
+  \item Ubuntu en reposo consume aproximadamente 1.3--1.5~GB (\textasciitilde35\,\%).
+  \item Cada marco cargado añade 256~MB reales ($+$6.4\,\%).
+  \item Con los 8 marcos llenos: 1.4~GB base + 2.0~GB simulados = 3.4~GB ($\approx$85\,\%).
+  \item La línea roja en la barra indica el límite del 84\,\% de seguridad.
+\end{itemize}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  4. INTERFAZ GRÁFICA Y FUNCIONALIDADES
+% ═══════════════════════════════════════════════════════════════
+\section{Interfaz Gráfica y Funcionalidades}
+
+\subsection{Vista General}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img1.png}
+  \caption{Vista general de la aplicación al inicio de la simulación}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\subsection{Sección: RAM Real del Sistema}
+
+La sección superior muestra el uso \textbf{real y en tiempo real} de la RAM del
+sistema, obtenido de \texttt{/proc/meminfo}:
+
+\begin{itemize}[leftmargin=1.8em, itemsep=0.2em]
+  \item \textbf{Porcentaje de uso} con código de color: verde ($<$60\,\%),
+        naranja (60--84\,\%), rojo ($>$84\,\%).
+  \item \textbf{MB y GB} usados / totales.
+  \item \textbf{Disponible}: MB y GB restantes con indicador.
+  \item \textbf{Barra gráfica}: longitud proporcional al uso real.
+  \item \textbf{Línea roja punteada}: límite de seguridad (84\,\%).
+  \item Actualización automática cada 900~ms.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img2.png}
+  \caption{Barra de RAM real al inicio --- Ubuntu en reposo}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img3.png}
+  \caption{Barra de RAM real a mitad de la simulación --- 4 de 8 marcos ocupados ($\sim$60\,\%)}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img4.png}
+  \caption{Barra de RAM real con la memoria casi llena --- 7--8 marcos ocupados ($\sim$85\,\%)}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\subsection{Sección: Marcos de Memoria Física}
+
+Los 8 marcos se muestran como bloques individuales cuyo color indica la clase
+NRU de la página cargada (Tabla~\ref{tab:clases_nru}). Cada bloque informa:
+número de página, clase NRU (R\,=\,x, M\,=\,y) y los MB de RAM real asignados.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img5.png}
+  \caption{Los 8 marcos de memoria física al inicio --- todos libres}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img6.png}
+  \caption{Marcos con 4--5 páginas cargadas --- distintas clases NRU visibles}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\subsection{Tabla de Paginación}
+
+La tabla muestra las 12 páginas virtuales con todos sus bits de control en
+tiempo real. La fila de la última página accedida se resalta en azul; la
+última desalojada, en rojo.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img7.png}
+  \caption{Tabla de paginación inicial --- todas las páginas en disco (P\,=\,0)}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img8.png}
+  \caption{Tabla de paginación con páginas en distintas clases NRU}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img9.png}
+  \caption{Tabla con bit M\,=\,1 (página sucia) --- debe escribirse al disco antes de ser reemplazada}
+  \label{fig:cap01}
+\end{figure}
+  
+
+\subsection{Unidad de Manejo de Memoria (MMU) y TLB}
+
+El panel MMU muestra el último proceso de traducción ejecutado:
+
+\begin{itemize}[leftmargin=1.8em, itemsep=0.2em]
+  \item \textbf{Operación}: READ o WRITE.
+  \item \textbf{Dirección Virtual}: generada por la CPU (formato hexadecimal).
+  \item \textbf{Dirección Física}: resultado de la traducción.
+  \item \textbf{TLB}: resultado de la búsqueda (HIT o MISS).
+  \item \textbf{Resultado}: HIT o FALLO de página.
+  \item \textbf{Entradas TLB}: las 4 traducciones cacheadas actualmente.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img10.png}
+  \caption{Panel MMU tras un Page Hit --- la traducción estuvo en la TLB}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img11.png}
+  \caption{Panel MMU tras un Page Fault --- la página no estaba en RAM}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img12.png}
+  \caption{TLB con las 4 entradas válidas acumuladas}
+\end{figure}
+  
+
+\subsection{Estadísticas}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img13.png}
+  \caption{Panel de estadísticas con datos parciales}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img14.png}
+  \caption{Estadísticas finales tras 40 o más accesos}
+\end{figure}
+  
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  5. DEMOSTRACIÓN DEL ALGORITMO NRU
+% ═══════════════════════════════════════════════════════════════
+\section{Demostración del Algoritmo NRU}
+
+\subsection{Escenario 1: Fallos de página a marcos libres}
+
+Al iniciar la simulación, todos los marcos están vacíos. Los primeros
+accesos a páginas distintas producen \textbf{fallos de página} que se
+resuelven usando marcos libres, sin necesidad de desalojar nada.
+
+\begin{mdframed}[style=notastyle, frametitle={Procedimiento}]
+Presionar ``Aleatorio'' 8 veces. En el log aparecerá:\\
+\texttt{✗ FALLO  Pxx → Marco y (libre)  +256MB RAM asignados}\\
+Cada fallo sube la barra de RAM aproximadamente un 6.4\,\%.
+\end{mdframed}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img15.png}
+  \caption{Escenario 1 --- Primer fallo de página: carga en marco libre}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img16.png}
+  \caption{Escenario 1 --- Llenado progresivo de marcos con RAM real subiendo}
+\end{figure}
+  
+
+\subsection{Escenario 2: Reemplazo NRU (todos los marcos llenos)}
+
+Con los 8 marcos ocupados, cualquier acceso a una página no cargada
+obliga al algoritmo a elegir una \textbf{víctima} por NRU.
+
+\begin{mdframed}[style=notastyle, frametitle={Procedimiento}]
+Con los 8 marcos llenos, seleccionar manualmente una página que
+\textbf{no} esté en RAM (por ejemplo P09, P10 o P11) y presionar
+``Acceder Página''. En el log se verá:\\
+\texttt{✗ FALLO  Pxx → Marco y  reemplaza Pzz [Clase N]}
+\end{mdframed}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img17.png}
+  \caption{Escenario 2 --- Los 8 marcos llenos, antes del reemplazo NRU}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img18.png}
+  \caption{Escenario 2 --- Reemplazo NRU ejecutado: la víctima era la de clase más baja}
+\end{figure}
+  
+
+\subsection{Escenario 3: Page Hit --- página ya en RAM}
+
+Acceder a una página que ya está cargada produce un \textbf{hit} sin fallo
+ni reemplazo. El bit R de la página se activa a 1 y la TLB puede servir
+la traducción directamente.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img19.png}
+  \caption{Escenario 3 --- Page Hit: la página ya estaba en RAM, sin fallo}
+\end{figure}
+  
+
+\subsection{Escenario 4: Interrupción de reloj --- reset de bits R}
+
+Cada 5 segundos se simula una interrupción de reloj que resetea todos
+los bits R a 0, recalculando las clases NRU.
+
+\begin{mdframed}[style=notastyle, frametitle={Qué observar}]
+Antes del reset hay páginas en clases 2 (azul) y 3 (rojo), porque R\,=\,1.
+Después del reset, todas pasan a clase 0 (verde) o 1 (naranja), porque R\,=\,0.
+Los colores de los marcos cambian visiblemente. También se puede forzar
+el reset manual presionando el botón ``Reset Bits R''.
+\end{mdframed}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img20.png}
+  \caption{Escenario 4 --- Estado antes del clock interrupt: hay bits R\,=\,1}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img21.png}
+  \caption{Escenario 4 --- Después del clock interrupt: bits R reseteados, clases recalculadas}
+\end{figure}
+  
+
+\subsection{Escenario 5: Página sucia --- bit M\,=\,1 y escritura al disco}
+
+Cuando se escribe en una página (casilla ``Escritura'' marcada), el bit M
+se activa. Si esa página es desalojada, el sistema debe escribirla al disco
+antes de liberar el marco, lo que incrementa el contador de escrituras.
+
+\begin{mdframed}[style=advertencia]
+\textbf{Procedimiento:} Marcar la casilla ``Escritura'' y acceder a una
+página. En la tabla aparecerá M\,=\,1 (ícono ��) y la clase pasará a 1 o 3.
+Luego generar un fallo que force su desalojo para ver el mensaje
+\texttt{[SUCIO→DISCO]} en el log.
+\end{mdframed}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img22.png}
+  \caption{Escenario 5 --- Página con bit M\,=\,1 (sucia): debe escribirse al disco}
+\end{figure}
+  
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img23.png}
+  \caption{Escenario 5 --- Desalojo de página sucia: escritura al disco antes del reemplazo}
+\end{figure}
+  
+
+\subsection{Comparación de RAM: inicio vs. memoria llena}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img24-1.png}
+  \includegraphics[width=1.0\textwidth]{capturas/img24-2.png}
+  \caption{Estado final: 8 marcos llenos, RAM al 85\,\% --- comparar con el inicio}
+\end{figure}
+  
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  6. ANÁLISIS DE RESULTADOS
+% ═══════════════════════════════════════════════════════════════
+\section{Análisis de Resultados}
+
+\subsection{Comportamiento del Hit Rate}
+
+El \textit{hit rate} (tasa de aciertos) depende del patrón de acceso a páginas:
+
+\begin{itemize}[leftmargin=1.8em, itemsep=0.3em]
+  \item \textbf{Fase inicial} (marcos vacíos): 100\,\% de fallos; hit rate\,=\,0\,\%.
+  \item \textbf{Fase de llenado}: los fallos disminuyen a medida que más páginas
+        se cargan en RAM.
+  \item \textbf{Fase estable}: con localidad de referencia (páginas accedidas
+        repetidamente), el hit rate puede superar el 70--80\,\%.
+  \item La \textbf{TLB} mejora el rendimiento adicional: con 4 entradas y buena
+        localidad, la mayoría de accesos repetidos son TLB hits.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{capturas/img25.png}
+  \caption{Estadísticas finales con 50+ accesos --- hit rate, reemplazos y escrituras}
+\end{figure}
+  
+
+\subsection{Comparación de clases NRU en el reemplazo}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{ccccp{6cm}}
+    \toprule
+    \textbf{Clase} & \textbf{R} & \textbf{M}
+    & \textbf{Escr. disco} & \textbf{Cuándo es seleccionada como víctima} \\
+    \midrule
+    \rowcolor{nru0!15}
+    0 & 0 & 0 & No
+      & \textbf{Siempre} que exista al menos una página en clase 0. \\
+    \rowcolor{nru1!15}
+    1 & 0 & 1 & \textbf{Sí}
+      & Solo si no hay páginas en clase 0. \\
+    \rowcolor{nru2!15}
+    2 & 1 & 0 & No
+      & Solo si no hay páginas en clases 0 ni 1. \\
+    \rowcolor{nru3!15}
+    3 & 1 & 1 & \textbf{Sí}
+      & Solo si todas las demás clases están vacías. \\
+    \bottomrule
+  \end{tabular}
+  \caption{Criterio de selección de víctima en el algoritmo NRU}
+\end{table}
+
+\subsection{Impacto del Clock Reset sobre las clases}
+
+Sin la interrupción de reloj, con el tiempo todas las páginas tendrían
+R\,=\,1 (clases 2 y 3) y el algoritmo NRU solo distinguiría por el bit M.
+El reset periódico garantiza que:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=0.2em]
+  \item Las páginas no accedidas recientemente bajan a clase 0 o 1.
+  \item Se mantiene la distinción entre páginas ``calientes'' y ``frías''.
+  \item El período del reloj (5~s en la simulación) es un parámetro crítico:
+        muy corto $\rightarrow$ todo en clase 0/1; muy largo $\rightarrow$
+        todo en clase 2/3.
+\end{enumerate}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  7. CONCLUSIONES
+% ═══════════════════════════════════════════════════════════════
+\section{Conclusiones}
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=0.8em]
+  \item \textbf{Viabilidad de la simulación real.} La aplicación demuestra que
+        es posible simular el algoritmo NRU con asignación real de RAM en Python,
+        utilizando \texttt{bytearray} con \textit{forced page-in}. La barra de RAM
+        muestra datos auténticos de \texttt{/proc/meminfo} con actualización en
+        tiempo real.
+
+  \item \textbf{Importancia de los bits de control.} Los bits P, A, M, R y C no
+        son banderas abstractas: cada uno tiene un propósito concreto en el ciclo
+        de vida de una página. El bit M es especialmente crítico al obligar una
+        escritura a disco antes del desalojo, garantizando la integridad de los
+        datos.
+
+  \item \textbf{Eficiencia del algoritmo NRU.} NRU ofrece un buen equilibrio
+        entre simplicidad de implementación y rendimiento. Al requerir solo dos
+        bits de hardware (R y M) ya existentes en la tabla de páginas, no añade
+        costo adicional significativo al sistema.
+
+  \item \textbf{Rol fundamental de la TLB.} Sin la TLB, cada acceso a memoria
+        requeriría dos accesos adicionales a RAM (tabla de páginas + dato). Con
+        una TLB de solo 4 entradas y patrones de localidad, la mayoría de
+        traducciones se resuelven sin consultar la tabla de páginas.
+
+  \item \textbf{Impacto del clock reset.} La interrupción periódica de reloj
+        es esencial para el correcto funcionamiento del NRU. Sin ella, los bits
+        R nunca se resetean y el algoritmo pierde capacidad discriminatoria entre
+        páginas usadas recientemente y páginas ``frías''.
+
+  \item \textbf{Llenado visible de RAM.} Con 8 marcos de 256~MB cada uno, la
+        aplicación eleva el uso de la RAM de $\approx$37\,\% inicial hasta
+        $\approx$85\,\%, demostrando de forma práctica el impacto real de los
+        fallos de página en la memoria física del sistema.
+\end{enumerate}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+%  REFERENCIAS
+% ═══════════════════════════════════════════════════════════════
+\section*{Referencias Bibliográficas}
+\addcontentsline{toc}{section}{Referencias Bibliográficas}
+
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.5em, itemsep=0.5em]
+  \item Tanenbaum, A.~S., \& Bos, H. (2015).
+        \textit{Modern Operating Systems} (4.ª~ed.).
+        Pearson. \textit{Cap.~3: Memory Management.}
+
+  \item Silberschatz, A., Galvin, P.~B., \& Gagne, G. (2018).
+        \textit{Operating System Concepts} (10.ª~ed.).
+        Wiley. \textit{Cap.~9: Main Memory.}
+
+  \item Stallings, W. (2018).
+        \textit{Operating Systems: Internals and Design Principles} (9.ª~ed.).
+        Pearson. \textit{Cap.~8: Virtual Memory.}
+
+  \item Love, R. (2010).
+        \textit{Linux Kernel Development} (3.ª~ed.).
+        Addison-Wesley. \textit{Cap.~15: The Process Address Space.}
+
+  \item Python Software Foundation. (2024).
+        \textit{Python 3 Documentation --- tkinter: Python interface to Tcl/Tk}.
+        \url{https://docs.python.org/3/library/tkinter.html}
+
+  \item The Linux Kernel Organization. (2024).
+        \textit{The /proc/meminfo file}.
+        \url{https://www.kernel.org/doc/Documentation/filesystems/proc.txt}
+\end{enumerate}
+
+% ═══════════════════════════════════════════════════════════════
+%  APÉNDICE A: GUÍA DE CAPTURAS
+% ═══════════════════════════════════════════════════════════════
+\newpage
+\appendix
+\section{Guía Completa de Capturas de Pantalla}
+\label{apendice:capturas}
+
+La tabla siguiente lista las 26 capturas requeridas, su nombre de archivo
+y qué debe mostrarse en cada una. Todas deben guardarse en la carpeta
+\texttt{imagenes/} en formato PNG.
+
+\begin{longtable}{clp{7.8cm}}
+  \toprule
+  \textbf{N.°} & \textbf{Archivo (sin extensión)} & \textbf{Qué capturar} \\
+  \midrule
+  \endfirsthead
+  \midrule
+  \textbf{N.°} & \textbf{Archivo} & \textbf{Qué capturar} \\
+  \midrule
+  \endhead
+  01 & \texttt{01\_vista\_general}       & Pantalla completa al inicio, todas las secciones visibles \\[3pt]
+  02 & \texttt{02\_ram\_inicial}         & Barra RAM en reposo (\textasciitilde35\,\%) \\[3pt]
+  03 & \texttt{03\_ram\_llenandose}      & Barra RAM al \textasciitilde60\,\% (4 marcos ocupados) \\[3pt]
+  04 & \texttt{04\_ram\_casi\_llena}     & Barra RAM al 80--85\,\% (7--8 marcos) \\[3pt]
+  05 & \texttt{05\_marcos\_vacios}       & Los 8 marcos mostrando ``LIBRE'' \\[3pt]
+  06 & \texttt{06\_marcos\_parciales}    & 4--5 marcos ocupados con distintos colores NRU \\[3pt]
+  07 & \texttt{07\_marcos\_llenos}       & Los 8 marcos ocupados \\[3pt]
+  08 & \texttt{08\_tabla\_inicial}       & Tabla con todas las páginas P\,=\,0 \\[3pt]
+  09 & \texttt{09\_tabla\_con\_datos}    & Tabla con páginas en distintas clases NRU \\[3pt]
+  10 & \texttt{10\_tabla\_sucia}         & Tabla con M\,=\,1 visible (ícono ��) \\[3pt]
+  11 & \texttt{11\_mmu\_hit}             & Panel MMU mostrando HIT~\checkmark \\[3pt]
+  12 & \texttt{12\_mmu\_fallo}           & Panel MMU mostrando FALLO~\texttimes \\[3pt]
+  13 & \texttt{13\_tlb\_llena}           & TLB con 4 entradas válidas \\[3pt]
+  14 & \texttt{14\_estadisticas\_parciales} & Panel stats con 10--15 accesos \\[3pt]
+  15 & \texttt{15\_estadisticas\_finales}   & Panel stats con 40+ accesos \\[3pt]
+  16 & \texttt{16\_primer\_fallo}        & Log con el primer FALLO de página \\[3pt]
+  17 & \texttt{17\_marcos\_llenandose}   & 4--5 marcos y log de fallos consecutivos \\[3pt]
+  18 & \texttt{18\_antes\_reemplazo}     & 8 marcos llenos antes del reemplazo \\[3pt]
+  19 & \texttt{19\_reemplazo\_nru}       & Log mostrando el reemplazo NRU con clase \\[3pt]
+  20 & \texttt{20\_hit}                  & Log y stats mostrando un PAGE HIT \\[3pt]
+  21 & \texttt{21\_antes\_clock}         & Marcos azules/rojos (R\,=\,1) antes del clock \\[3pt]
+  22 & \texttt{22\_despues\_clock}       & Después del clock reset (R\,=\,0, clases bajan) \\[3pt]
+  23 & \texttt{23\_pagina\_sucia}        & Tabla con M\,=\,1 y página en clase 1 o 3 \\[3pt]
+  24 & \texttt{24\_escritura\_disco}     & Log con ``[SUCIO→DISCO]'' \\[3pt]
+  25 & \texttt{25\_ram\_llena\_completa} & Estado final con 8 marcos + RAM al 85\,\% \\[3pt]
+  26 & \texttt{26\_estadisticas\_50acc}  & Stats con 50+ accesos y hit rate final \\
+  \bottomrule
+  \caption{Lista completa de capturas requeridas para el informe}
+\end{longtable}
+
+\begin{mdframed}[style=notastyle, frametitle={Cómo tomar capturas en Ubuntu (VirtualBox)}]
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+  \item \textbf{Pantalla completa:} tecla \texttt{PrtScn}  (se guarda en \textasciitilde/Imágenes)
+  \item \textbf{Ventana específica:} \texttt{Alt + PrtScn}
+  \item \textbf{Con selección de área:} \texttt{Shift + PrtScn}
+  \item \textbf{Desde terminal:} \texttt{scrot -d 3 imagenes/01\_vista\_general.png}
+        (\texttt{-d 3} espera 3 segundos antes de capturar)
+  \item \textbf{Renombrar y mover:} copiar cada imagen a la carpeta
+        \texttt{nru\_informe\_latex/imagenes/} con el nombre exacto de la tabla.
+\end{itemize}
+\end{mdframed}
+
+\section{Instrucciones para Compilar el Informe}
+
+Una vez guardadas las imágenes en \texttt{imagenes/}, para generar el PDF:
+
+\begin{lstlisting}[language=bash, caption={Compilación del informe LaTeX}]
+# Opcion 1 — script automatico (recomendado)
+chmod +x compile.sh
+./compile.sh
+
+# Opcion 2 — Makefile
+make
+
+# Opcion 3 — manual (ejecutar 2 veces para el indice)
+pdflatex informe_nru.tex
+pdflatex informe_nru.tex
+
+# Limpiar archivos auxiliares
+make clean   # o:  rm -f *.aux *.log *.toc *.out
+\end{lstlisting}
+
+\textbf{Nota:} Si el \texttt{pdflatex} reporta ``File not found'' para una imagen,
+es que esa captura aún no ha sido guardada. El recuadro azul de placeholder
+continuará mostrándose para las imágenes faltantes.
+
+\end{document}
