@@ -106,12 +106,6 @@ Una vez que tengas la imagen, cámbialo por:
 | Apéndice A | Guía completa de las 26 capturas |
 | Apéndice B | Instrucciones de compilación |
 
----
-
-## Repositorio del simulador
-
-El código fuente de la aplicación está en:
-**[nru-simulator](https://github.com/[USUARIO]/nru-simulator)**
 
 ---
 
@@ -121,3 +115,4 @@ El código fuente de la aplicación está en:
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=flat&logo=ubuntu&logoColor=white)
 ![VirtualBox](https://img.shields.io/badge/VirtualBox-183A61?style=flat&logo=virtualbox&logoColor=white)
+
